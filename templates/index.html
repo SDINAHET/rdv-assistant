@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Assistant RDV</title>
+
+<link rel="stylesheet" href="{{ url_for('static', filename='css/bootstrap.min.css') }}">
+
+<style>
+body {
+    background: linear-gradient(135deg, #4f46e5, #9333ea);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.card {
+    border-radius: 20px;
+    padding: 30px;
+    background: white;
+    color: black;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    width: 100%;
+    max-width: 520px;
+}
+
+.drop-zone {
+    border: 2px dashed #6c63ff;
+    padding: 40px;
+    text-align: center;
+    border-radius: 15px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.drop-zone.active {
+    background-color: #eef2ff;
+}
+
+.file-name {
+    margin-top: 10px;
+    font-weight: bold;
+    color: #6c63ff;
+}
+
+.event-card {
+    background: #f9fafb;
+    padding: 12px;
+    border-radius: 10px;
+    margin-top: 10px;
+}
+
+.btn-primary {
+    background: #6c63ff;
+    border: none;
+}
+
+.btn-primary:hover {
+    background: #4f46e5;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card text-center">
+
+<h2 class="mb-3">📅 Assistant RDV</h2>
+<p class="text-muted">Importe ton fichier (CSV, PNG, JPG, GIF, PDF)</p>
+
+<form method="POST" enctype="multipart/form-data" id="uploadForm">
+
+<div class="drop-zone" id="dropZone">
+    <p>📂 Glisse ton fichier ici</p>
+    <p class="text-muted">ou clique pour sélectionner</p>
+    <input type="file" name="file" id="fileInput" hidden required>
+</div>
+
+<div class="file-name" id="fileName"></div>
+
+<button class="btn btn-primary mt-3 w-100" id="submitBtn">
+    🚀 Convertir en calendrier
+</button>
+
+</form>
+
+{% if success %}
+
+<hr>
+
+<div class="alert alert-success">
+    ✅ RDV détectés avec succès !
+</div>
+
+<h5 class="text-start">📋 Événements :</h5>
+
+{% for event in events %}
+<div class="event-card text-start">
+
+<strong>{{ event[0] }}</strong><br>
+🕒 {{ event[1] }} → {{ event[2] }}
+
+<br><br>
+
+<a class="btn btn-sm btn-success"
+   target="_blank"
+   href="https://www.google.com/calendar/render?action=TEMPLATE
+   &text={{ event[0] }}
+   &dates={{ event[1].strftime('%Y%m%dT%H%M%S') }}/{{ event[2].strftime('%Y%m%dT%H%M%S') }}
+   &details=RDV France Travail">
+
+   ➕ Ajouter à Google Calendar
+</a>
+
+</div>
+{% endfor %}
+
+<a href="/download" class="btn btn-outline-dark w-100 mt-3">
+📥 Télécharger ICS
+</a>
+
+<a href="/reset" class="btn btn-outline-danger w-100 mt-2">
+🔄 Réinitialiser
+</a>
+
+{% endif %}
+
+</div>
+
+<script>
+const dropZone = document.getElementById("dropZone");
+const fileInput = document.getElementById("fileInput");
+const fileName = document.getElementById("fileName");
+const form = document.getElementById("uploadForm");
+const submitBtn = document.getElementById("submitBtn");
+
+dropZone.addEventListener("click", () => fileInput.click());
+
+fileInput.addEventListener("change", () => {
+    if (fileInput.files.length > 0) {
+        fileName.textContent = fileInput.files[0].name;
+    }
+});
+
+dropZone.addEventListener("dragover", (e) => {
+    e.preventDefault();
+    dropZone.classList.add("active");
+});
+
+dropZone.addEventListener("dragleave", () => {
+    dropZone.classList.remove("active");
+});
+
+dropZone.addEventListener("drop", (e) => {
+    e.preventDefault();
+    dropZone.classList.remove("active");
+
+    if (e.dataTransfer.files.length > 0) {
+        fileInput.files = e.dataTransfer.files;
+        fileName.textContent = e.dataTransfer.files[0].name;
+    }
+});
+
+form.addEventListener("submit", () => {
+    submitBtn.innerHTML = "⏳ Analyse en cours...";
+});
+</script>
+
+<script src="{{ url_for('static', filename='js/bootstrap.bundle.min.js') }}"></script>
+</body>
+</html>
